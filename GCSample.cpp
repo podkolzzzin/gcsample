@@ -163,7 +163,7 @@ int __cdecl main(int argc, char* argv[])
     static struct My_MethodTable
     {
         // GCDesc
-        CGCDescSeries m_series[2];
+        CGCDescSeries m_series[2 /* Count of managed fields */];
         size_t m_numSeries;
 
         // The actual methodtable
@@ -215,8 +215,9 @@ int __cdecl main(int argc, char* argv[])
 
         Object * pAfter = ((My *)HndFetchHandle(oh))->m_pOther1;
 
-        // Uncomment this assert to see how GC triggered inside AllocateObject moved objects around
-        // assert(pBefore == pAfter);
+        // See how GC triggered inside AllocateObject moved objects around
+        if (pBefore != pAfter)
+            printf("GC moved object from %p to %p at iteration %d\n", pBefore, pAfter, i);
 
         // Store the newly allocated object into a field using WriteBarrier
         WriteBarrier(&(((My *)HndFetchHandle(oh))->m_pOther1), p);
@@ -235,6 +236,7 @@ int __cdecl main(int argc, char* argv[])
 
     // Verify that the weak handle got cleared by the GC
     assert(HndFetchHandle(ohWeak) == NULL);
+    printf("Weak handle cleared by GC\n");
 
     printf("Done\n");
 

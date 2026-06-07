@@ -239,10 +239,12 @@ bool GCToEEInterface::CreateThread(void (*threadStart)(void*), void* arg, bool i
 
 void GCToEEInterface::WalkAsyncPinnedForPromotion(Object* object, ScanContext* sc, promote_func* callback)
 {
+    // No longer needed starting from .NET 8
 }
 
 void GCToEEInterface::WalkAsyncPinned(Object* object, void* context, void (*callback)(Object*, Object*, void*))
 {
+    // No longer needed starting from .NET 8
 }
 
 uint32_t GCToEEInterface::GetTotalNumSizedRefHandles()
