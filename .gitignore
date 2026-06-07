@@ -1,0 +1,5 @@
+# Build artifacts.
+build/
+
+# Zed cache files.
+.cache
