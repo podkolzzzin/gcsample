@@ -8,8 +8,6 @@
 #include "gcenv.h"
 #include "gc.h"
 
-EEConfig * g_pConfig;
-
 thread_local Thread * pCurrentThread;
 
 Thread * GetThread()
