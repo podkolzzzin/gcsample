@@ -13,7 +13,7 @@ set(CLR_CMAKE_TARGET_ARCH "x64")
 set(CLR_CMAKE_TARGET_OS "windows")
 #
 
-set(DOTNET_RUNTIME_REPO ../runtime)
+set(DOTNET_RUNTIME_REPO ${CMAKE_CURRENT_LIST_DIR}/../runtime)
 set(CLR_ENG_NATIVE_DIR ${DOTNET_RUNTIME_REPO}/eng/native)
 set(CLR_SRC_NATIVE_DIR ${DOTNET_RUNTIME_REPO}/src/coreclr/native)
 include(${CLR_ENG_NATIVE_DIR}/configurepaths.cmake)
@@ -35,7 +35,7 @@ set(CLR_GC_SOURCES ${DOTNET_RUNTIME_REPO}/src/coreclr/gc)
 include_directories(${CLR_GC_SOURCES})
 include_directories(${CLR_GC_SOURCES}/env)
 
-set(SOURCES
+set(SHARED_GC_SOURCES
     # Sample application source code.
     GCSample.cpp
     # GC environment customizations for your application.
@@ -58,8 +58,8 @@ set(SOURCES
 )
 
 if (CLR_CMAKE_TARGET_ARCH_AMD64 AND CLR_CMAKE_TARGET_WIN32)
-  set ( SOURCES
-    ${SOURCES}
+  set ( SHARED_GC_SOURCES
+    ${SHARED_GC_SOURCES}
     ${CLR_GC_SOURCES}/vxsort/isa_detection.cpp
     ${CLR_GC_SOURCES}/vxsort/do_vxsort_avx2.cpp
     ${CLR_GC_SOURCES}/vxsort/do_vxsort_avx512.cpp
@@ -73,8 +73,8 @@ if (CLR_CMAKE_TARGET_ARCH_AMD64 AND CLR_CMAKE_TARGET_WIN32)
 endif (CLR_CMAKE_TARGET_ARCH_AMD64 AND CLR_CMAKE_TARGET_WIN32)
 
 if(CLR_CMAKE_TARGET_ARCH_ARM64 AND CLR_CMAKE_TARGET_WIN32)
-  set ( SOURCES
-    ${SOURCES}
+  set ( SHARED_GC_SOURCES
+    ${SHARED_GC_SOURCES}
     ${CLR_GC_SOURCES}/vxsort/isa_detection.cpp
     ${CLR_GC_SOURCES}/vxsort/do_vxsort_neon.cpp
     ${CLR_GC_SOURCES}/vxsort/machine_traits.neon.cpp
@@ -96,19 +96,13 @@ endif(CLR_CMAKE_TARGET_WIN32)
 add_definitions(-DVERIFY_HEAP)
 
 if(CLR_CMAKE_TARGET_WIN32)
-    list(APPEND SOURCES
+    list(APPEND SHARED_GC_SOURCES
         ${CLR_GC_SOURCES}/windows/gcenv.windows.cpp)
     add_definitions(-DUNICODE)
     add_compile_definitions(NOMINMAX)
 else()
-    list(APPEND SOURCES
+    list(APPEND SHARED_GC_SOURCES
         ${CLR_GC_SOURCES}/unix/gcenv.unix.cpp)
 endif()
 
-add_executable_clr(gcsample
-    ${SOURCES}
-)
-
-if(CLR_CMAKE_TARGET_WIN32)
-    target_link_libraries(gcsample PRIVATE ${GC_LINK_LIBRARIES})
-endif()
+add_subdirectory(minimal)

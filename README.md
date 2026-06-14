@@ -14,7 +14,7 @@ cmake --build builds
 
 ## How to run
 ```
-.\build\Debug\gcsample.exe
+.\build\minimal\Debug\minimal.exe
 ```
 
 You would see nothing except 'Done` message. But that mean that applicaton is working.
