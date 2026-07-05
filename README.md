@@ -9,12 +9,13 @@ Build assumes that you have [CMake](https://cmake.org/) installed on your system
 
 ```
 cmake -B build -S .
-cmake --build builds
+cmake --build build
 ```
 
 ## How to run
 ```
 .\build\minimal\Debug\minimal.exe
+.\build\with_config\Debug\with_config.exe
 ```
 
 You would see nothing except 'Done` message. But that mean that applicaton is working.
@@ -26,7 +27,7 @@ The sample provides three super minimal things which is required to use GC from 
 - Thread store for storing list of Threads managed by GC. This is class ThreadStore.
 - Managed thread abstraction. This is class Thread.
 
-Current sample EE is really really simple. 
+Current minimal EE is really really simple. 
 - It does not support creation of new managed threads, 
 - it does not support proving configuration for the GC, 
 - it does not support finalization of managed objects
