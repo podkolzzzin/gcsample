@@ -1,6 +1,8 @@
 .NET GC Integration sample
 ==========================
 
+> GitHub mirror of the [original repository on Codeberg](https://codeberg.org/kant2002/gcsample), created by [@kant2002](https://github.com/kant2002).
+
 This is small example how you can use GC from .NET runtime in your applications. It's based on the [GC Sample](https://github.com/dotnet/runtime/tree/main/src/coreclr/gc/sample) from .NET runtime repository, and for now main value is build plumbing which allow you to build and use .NET GC outside of .NET runtime repository.
 
 ## How to build
