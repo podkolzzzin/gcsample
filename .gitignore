@@ -1,6 +1,9 @@
 # Build artifacts.
 build/
+build-*/
 __cmake_systeminformation/
+comparison/dotnet_oracle/bin/
+comparison/dotnet_oracle/obj/
 
 # Zed cache files.
 .cache

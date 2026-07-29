@@ -9,19 +9,23 @@
 #undef BUILD_AS_STANDALONE
 #endif // BUILD_AS_STANDALONE
 
+#ifndef FEATURE_NATIVEAOT
 #define FEATURE_NATIVEAOT
+#endif
 
 #if defined(_DEBUG)
 #ifndef _DEBUG_IMPL
 #define _DEBUG_IMPL 1
 #endif
-#define ASSERT(_expr) assert(_expr)
+#define GC_SAMPLE_ASSERT(_expr) do { if (!(_expr)) abort(); } while (0)
+#define ASSERT(_expr) GC_SAMPLE_ASSERT(_expr)
 #else
+#define GC_SAMPLE_ASSERT(_expr) do { } while (0)
 #define ASSERT(_expr)
 #endif
 
 #ifndef _ASSERTE
-#define _ASSERTE(_expr) ASSERT(_expr)
+#define _ASSERTE(_expr) GC_SAMPLE_ASSERT(_expr)
 #endif
 
 #include "gcenv.structs.h"
@@ -92,13 +96,21 @@ struct alloc_context;
 class Thread
 {
     bool m_fPreemptiveGCDisabled;
+    bool m_fParkedForGC;
     uintptr_t m_alloc_context[16]; // Reserve enough space to fix allocation context
+    Object** m_roots[32];
+    size_t m_rootCount;
 
     friend class ThreadStore;
+    friend class GCToEEInterface;
     Thread * m_pNext;
 
 public:
-    Thread()
+    Thread() :
+        m_fPreemptiveGCDisabled(true),
+        m_fParkedForGC(false),
+        m_rootCount(0),
+        m_pNext(NULL)
     {
     }
 
@@ -128,6 +140,8 @@ public:
 };
 
 Thread * GetThread();
+uint64_t GetTotalGCPauseNanoseconds();
+uint64_t GetConfiguredGCMemoryLimitBytes();
 
 class ThreadStore
 {
@@ -135,6 +149,11 @@ public:
     static Thread * GetThreadList(Thread * pThread);
 
     static void AttachCurrentThread();
+    static void PollForGC();
+    static bool EnablePreemptiveGC(Thread* thread);
+    static void DisablePreemptiveGC(Thread* thread);
+    static bool RegisterRoot(Object** root);
+    static void UnregisterRoot(Object** root);
 };
 
 #include "etmdummy.h"
